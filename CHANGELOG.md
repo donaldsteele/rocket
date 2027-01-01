@@ -14,6 +14,12 @@ All notable changes to rocket are listed here. The format follows
 - `tools/icongen` documents running with the release toolchain (Go 1.26.9):
   Go 1.27 draws the same pixels but compresses the PNGs differently.
 
+### Fixed
+
+- rocket no longer uses more and more CPU the longer it runs. Every 30
+  seconds the mDNS search left behind two socket readers that retried a closed
+  socket forever. This affected the desktop app and `rocket mcp`.
+
 ## [1.2.0] - 2026-11-21
 
 Send to an address, trust from the command line, and pairing. Works with

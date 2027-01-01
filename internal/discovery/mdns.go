@@ -183,13 +183,11 @@ func (r *Registry) Browse(ctx context.Context, log *slog.Logger) error {
 	}
 	first := true
 	for {
-		bctx, cancel := context.WithTimeout(ctx, browseInterval)
-		err := dnssd.LookupType(bctx, ServiceType+".local.", r.mdnsAdd, r.mdnsRemove)
-		cancel()
+		err := r.browseOnce(ctx, browseInterval)
 		if ctx.Err() != nil {
 			return nil
 		}
-		if err != nil && !errors.Is(err, context.DeadlineExceeded) && !errors.Is(err, context.Canceled) {
+		if err != nil && !errors.Is(err, context.Canceled) {
 			if first {
 				return fmt.Errorf("mdns: browse: %w", err)
 			}
@@ -202,6 +200,18 @@ func (r *Registry) Browse(ctx context.Context, log *slog.Logger) error {
 		}
 		first = false
 	}
+}
+
+// browseOnce runs one browse for d. It ends it by cancelling, never with a
+// context deadline: dnssd's socket readers stop only on context.Canceled, and
+// after DeadlineExceeded they retry the closed socket forever, each keeping a
+// CPU core busy.
+func (r *Registry) browseOnce(ctx context.Context, d time.Duration) error {
+	bctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	t := time.AfterFunc(d, cancel)
+	defer t.Stop()
+	return dnssd.LookupType(bctx, ServiceType+".local.", r.mdnsAdd, r.mdnsRemove)
 }
 
 func (r *Registry) mdnsAdd(e dnssd.BrowseEntry) {
