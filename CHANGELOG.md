@@ -4,7 +4,10 @@ All notable changes to rocket are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and rocket uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.1] - 2026-12-31
+
+Fixes rocket using more and more CPU while it runs. Same protocol as 1.1 and
+1.2.0.
 
 ### Changed
 
@@ -224,6 +227,7 @@ The first release.
   never enters the repository or CI; CI builds only a debug APK.
 - Traffic is plain HTTP; see `docs/security.md`.
 
+[1.2.1]: https://github.com/donaldsteele/rocket/releases/tag/v1.2.1
 [1.2.0]: https://github.com/donaldsteele/rocket/releases/tag/v1.2.0
 [1.1.0]: https://github.com/donaldsteele/rocket/releases/tag/v1.1.0
 [1.0.0]: https://github.com/donaldsteele/rocket/releases/tag/v1.0.0
